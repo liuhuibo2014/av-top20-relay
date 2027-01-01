@@ -1,6 +1,6 @@
 == tools ==
-/home/runner/work/_temp/561d2631-0f89-42c2-ae36-d295e7ad6575.sh: line 3: ffmpeg: command not found
-/home/runner/work/_temp/561d2631-0f89-42c2-ae36-d295e7ad6575.sh: line 3: yt-dlp: command not found
+/home/runner/work/_temp/f33ba8b8-7629-44c0-b646-34946cfed312.sh: line 3: ffmpeg: command not found
+/home/runner/work/_temp/f33ba8b8-7629-44c0-b646-34946cfed312.sh: line 3: yt-dlp: command not found
 == nyaa ==
 <rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:nyaa="https://nyaa.si/xmlns/nyaa" version="2.0">
 	<channel>
@@ -18,5 +18,13 @@
 #EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=300000,NAME=240P,CLOSED-CAPTIONS=NONE
 /r/member/caribbeancom.com/010324-001/ts.240p.mp4.m3u8
 #EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=400000,NAME=36
+== ytdlp fms test ==
+[download] Got error: HTTP Error 401: Unauthorized. Retrying fragment 459 (8/10)...
+[download] Got error: HTTP Error 401: Unauthorized. Retrying fragment 459 (9/10)...
+[download] Got error: HTTP Error 401: Unauthorized. Retrying fragment 459 (10/10)...
+[download] fragment not found; Skipping fragment 459 ...
+ERROR: The downloaded file is empty
+
+ls: cannot access '/tmp/t.mp4': No such file or directory
 == dl21 code ==
 401
