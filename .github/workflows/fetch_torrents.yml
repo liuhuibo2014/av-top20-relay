@@ -21,22 +21,27 @@ jobs:
           transmission-daemon --config-dir ~/tc --download-dir ~/dl --port 51413 --dht-enabled true -f > ~/tc.log 2>&1 &
           sleep 8
           while read code magnet; do
-            [ -z "$magnet" ] && continue
+            if [ -z "$magnet" ]; then continue; fi
             transmission-remote -a "$magnet" >/dev/null 2>&1 || true
           done < magnets.txt
           cut -d" " -f1 magnets.txt | sort > /tmp/have.txt
           while read code studio; do
-            grep -q "^$code$" /tmp/have.txt && continue
-            M=$(curl -sS --max-time 30 "https://nyaa.si/?page=rss&q=$code" 2>/dev/null | grep -aoE 'magnet:\?xt=urn:btih:[A-Za-z0-9]+' | head -1)
-            [ -n "$M" ] && { transmission-remote -a "$M" >/dev/null 2>&1 && echo "NYAA added $code"; }
-          done < codes.txt          for i in $(seq 1 330); do
+            if grep -q "^$code$" /tmp/have.txt; then continue; fi
+            M=$(curl -sS --max-time 30 "https://nyaa.si/?page=rss&q=$code" 2>/dev/null | grep -aoE 'magnet:[^ ]*btih:[A-Za-z0-9]+' | head -1)
+            if [ -n "$M" ]; then
+              transmission-remote -a "$M" >/dev/null 2>&1 || true
+              echo "NYAA added $code"
+            fi
+          done < codes.txt
+          for i in $(seq 1 330); do
             N=$(transmission-remote -l 2>/dev/null | grep -c "100%" || true)
             echo "completed torrents: $N"
-            [ "${N:-0}" -ge 40 ] && break
+            if [ "${N:-0}" -ge 40 ]; then break; fi
             sleep 60
           done
           cp ~/dl/*.mp4 out/ 2>/dev/null || true
           ls -la out | head -12
           gh release create v2 --title "fulls v2 torrents" --notes "magnet rips" 2>/dev/null || true
-          for f in out/*.mp4; do [ -f "$f" ] || continue; gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; done
-
+          for f in out/*.mp4; do
+            if [ -f "$f" ]; then gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; fi
+          done
