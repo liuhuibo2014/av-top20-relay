@@ -22,6 +22,7 @@ jobs:
           echo "== smovie full code =="; curl -sS -o /dev/null -w "%{http_code}\n" --max-time 20 -r 0-1023 "https://smovie.caribbeancom.com/movies/010324-001/010324-001-carib-1080p.mp4" 2>&1
           echo "== fms m3u8 code+head =="; curl -sS -o /tmp/f.m3u8 -w "%{http_code}\n" --max-time 20 "https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/mb.m3u8?u=" 2>&1; head -c 200 /tmp/f.m3u8 2>/dev/null; echo
           echo "== ytdlp fms test =="; command -v yt-dlp >/dev/null 2>&1 || sudo pip install yt-dlp -q >/dev/null 2>&1; yt-dlp -f best --no-playlist -o /tmp/t.mp4 "https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/mb.m3u8?u=" 2>&1 | tail -6; ls -la /tmp/t.mp4 2>&1
+          echo "== javlibrary probe =="; for U in "https://www.javlibrary.com/cn/vs_caribbeancom-010324-001" "https://www.javlibrary.com/cn/?v_search=010324-001"; do printf "%s -> " "$U"; curl -sS -o /tmp/jl.html -w "%{http_code} " --max-time 25 -A "Mozilla/5.0" "$U" 2>&1; grep -aoE "https?://[^\" '  <>]+\.(m3u8|mp4)[^\" '  <>]*" /tmp/jl.html 2>/dev/null | head -3; echo; done
           echo "== dl21 code =="; curl -sS -o /dev/null -w "%{http_code}\n" --max-time 20 -r 0-1023 "https://dl21.caribbeancom.com/member/movies/010324-001/010324-001-carib-720p.mp4" 2>&1
           git add diag.txt >/dev/null 2>&1; git -c user.email=r@l -c user.name=r commit -qm "diag" >/dev/null 2>&1 || true; git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 || true
       - name: download magnets via aria2
