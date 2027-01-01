@@ -14,6 +14,7 @@ jobs:
       - name: diag sources
         run: |
           exec > >(tee diag.txt) 2>&1
+          echo "== tools =="; which ffmpeg yt-dlp 2>&1; ffmpeg -version 2>&1 | head -1; yt-dlp --version 2>&1 | head -1
           echo "== nyaa =="; curl -sS --max-time 20 "https://nyaa.si/?page=rss&q=010324-001" 2>&1 | head -c 300; echo
           echo "== heyzo page mp4/m3u8 =="; curl -sS --max-time 20 -A "Mozilla/5.0" "https://www.heyzo.com/moviepages/3777/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.(mp4|m3u8)[^\" '  <>]*" | head -5
           echo "== 1pondo page mp4/m3u8 =="; curl -sS --max-time 20 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/081024_001/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.(mp4|m3u8)[^\" '  <>]*" | head -5
@@ -53,7 +54,7 @@ jobs:
                 if [ -z "$got" ]; then
                   M3="https://fms.caribbeancom.com/r/member/caribbeancom.com/$code/mb.m3u8?u="
                   C=$(curl -sS -o /tmp/m.m3u8 -w "%{http_code}" --max-time 20 "$M3" 2>/dev/null)
-                  if [ "$C" = "200" ]; then ffmpeg -y -i "$M3" -c copy "out/$code.mp4" >/dev/null 2>&1 && got=1 && echo "FMS M3U8 OK $code"; fi
+                  if [ "$C" = "200" ]; then command -v yt-dlp >/dev/null 2>&1 || sudo pip install yt-dlp -q >/dev/null 2>&1; yt-dlp -f best --no-playlist -o "out/$code.mp4" "$M3" 2>~/dl/yt_$code.err && got=1 && echo "YTDLP OK $code" || { ffmpeg -y -i "$M3" -c copy "out/$code.mp4" 2>~/dl/ff_$code.err && got=1 && echo "FMS OK $code"; }; fi
                 fi;;
               1pondo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1); [ -n "$U" ] && curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" && echo "SCRAPE OK $code";;
               heyzo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.heyzo.com/moviepages/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1); [ -n "$U" ] && curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" && echo "SCRAPE OK $code";;
