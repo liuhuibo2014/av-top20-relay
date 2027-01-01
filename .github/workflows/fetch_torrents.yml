@@ -44,7 +44,6 @@ jobs:
               echo "NYAA added $code"
             fi
           done < codes.txt
-          wait
           { echo "== direct summary $(date -u) =="; ls -la out 2>/dev/null | head -70; } > direct_summary.txt
           git add direct_summary.txt >/dev/null 2>&1; git -c user.email=r@l -c user.name=r commit -qm "direct summary" >/dev/null 2>&1 || true; git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 || true
           ls ~/dl out 2>/dev/null | grep -E "\.mp4$" | sed "s/\.mp4$//" | sort > /tmp/have_dl.txt
