@@ -1,0 +1,4 @@
+== direct summary Fri Jan  1 14:40:25 UTC 2027 ==
+total 8
+drwxr-xr-x 2 runner runner 4096 Jan  1 14:40 .
+drwxr-xr-x 5 runner runner 4096 Jan  1 14:40 ..
