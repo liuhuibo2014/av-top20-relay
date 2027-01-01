@@ -24,7 +24,12 @@ jobs:
             [ -z "$magnet" ] && continue
             transmission-remote -a "$magnet" >/dev/null 2>&1 || true
           done < magnets.txt
-          for i in $(seq 1 330); do
+          cut -d" " -f1 magnets.txt | sort > /tmp/have.txt
+          while read code studio; do
+            grep -q "^$code$" /tmp/have.txt && continue
+            M=$(curl -sS --max-time 30 "https://nyaa.si/?page=rss&q=$code" 2>/dev/null | grep -aoE 'magnet:\?xt=urn:btih:[A-Za-z0-9]+' | head -1)
+            [ -n "$M" ] && { transmission-remote -a "$M" >/dev/null 2>&1 && echo "NYAA added $code"; }
+          done < codes.txt          for i in $(seq 1 330); do
             N=$(transmission-remote -l 2>/dev/null | grep -c "100%" || true)
             echo "completed torrents: $N"
             [ "${N:-0}" -ge 40 ] && break
@@ -34,3 +39,4 @@ jobs:
           ls -la out | head -12
           gh release create v2 --title "fulls v2 torrents" --notes "magnet rips" 2>/dev/null || true
           for f in out/*.mp4; do [ -f "$f" ] || continue; gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; done
+
