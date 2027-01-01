@@ -28,6 +28,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          fetch_hls() {
+            M=$(curl -sS --max-time 60 "$1" 2>/dev/null)
+            V=$(echo "$M" | grep -A1 "EXT-X-STREAM-INF" | grep -v "EXT-X-STREAM-INF" | grep -v "^--" | tail -1 | tr -d "\r")
+            case "$V" in http*) ;; /*) V="https://fms.caribbeancom.com$V";; esac
+            S=$(curl -sS --max-time 60 "$V" 2>/dev/null)
+            : > "$2"
+            HN=0
+            echo "$S" | grep -v "^#" | grep -v "^$" | while read seg; do
+              case "$seg" in http*) ;; /*) seg="https://fms.caribbeancom.com$seg";; esac
+              curl -sS --max-time 60 "$seg" >> "$2" 2>/dev/null || true
+              HN=$((HN+1))
+              if [ $HN -ge 2 ] && [ $(stat -c%s "$2" 2>/dev/null || echo 0) -eq 0 ]; then break; fi
+            done
+            [ $(stat -c%s "$2" 2>/dev/null || echo 0) -gt 50000000 ] && return 0 || return 1
+          }
           set +e
           mkdir -p out ~/dl
           sudo apt-get update -qq && sudo apt-get install -y -qq aria2 >/dev/null 2>&1
