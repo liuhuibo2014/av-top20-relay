@@ -38,8 +38,8 @@ jobs:
             S=$(transmission-remote --config-dir ~/tc --port 51413 -l 2>/dev/null | tail -n +3 | grep -c "|" || true)
             echo "completed torrents: $N"
             if [ $((i % 5)) -eq 1 ]; then
-              { echo "== $(date -u) completed=$N total=$S"; transmission-remote --config-dir ~/tc --port 51413 -l 2>/dev/null | head -60; } > progress.txt
-              git add progress.txt >/dev/null 2>&1
+              { echo "== $(date -u) completed=$N total=$S"; transmission-remote --config-dir ~/tc --port 51413 -l 2>/dev/null | head -60; } > "progress_${GITHUB_RUN_ID}.txt"
+              git add "progress_${GITHUB_RUN_ID}.txt" >/dev/null 2>&1
               git -c user.email=r@l -c user.name=r commit -qm "progress $N" >/dev/null 2>&1 || true
               git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 || true
             fi
