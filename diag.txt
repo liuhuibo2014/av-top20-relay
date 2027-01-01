@@ -1,0 +1,19 @@
+== nyaa ==
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:nyaa="https://nyaa.si/xmlns/nyaa" version="2.0">
+	<channel>
+		<title>Nyaa - &#34;010324-001&#34; - Torrent File RSS</title>
+		<description>RSS Feed for &#34;010324-001&#34;</description>
+		<link>https://nyaa.si/</link>
+		<atom:link href="https://ny
+== heyzo page mp4/m3u8 ==
+== 1pondo page mp4/m3u8 ==
+== smovie full code ==
+404
+== fms m3u8 code+head ==
+200
+#EXTM3U
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=300000,NAME=240P,CLOSED-CAPTIONS=NONE
+/r/member/caribbeancom.com/010324-001/ts.240p.mp4.m3u8
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=400000,NAME=36
+== dl21 code ==
+401
