@@ -32,10 +32,17 @@ jobs:
               *) url="";;
             esac
             [ -z "$url" ] && { echo "NOURL $code $studio"; continue; }
+            if [ "$code" = "$(head -1 codes.txt | cut -d" " -f1)" ]; then
+              curl -sSL --max-time 60 -D /tmp/hh.txt -o /tmp/bb.bin "$url"
+              echo "DIAG code=$code url=$url"
+              echo "DIAG headers:"; head -14 /tmp/hh.txt
+              echo "DIAG body:"; head -c 300 /tmp/bb.bin; echo
+            fi
             for t in 1 2 3; do curl -sSL --max-time 3000 -o "out/${code}.mp4" "$url" && break || sleep 10; done
             ls -la "out/${code}.mp4" 2>/dev/null || echo "MISS $code"
           done
           gh release create v1 --title "fulls v1" --notes "relay assets" 2>/dev/null || true
           for f in out/*.mp4; do [ -f "$f" ] || continue; gh release upload v1 "$f" --clobber 2>/dev/null || echo "UPLOAD FAIL $f"; done
+
 
 
