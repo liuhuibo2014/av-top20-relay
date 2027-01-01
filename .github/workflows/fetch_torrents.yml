@@ -72,7 +72,8 @@ jobs:
               git pull --rebase origin main >/dev/null 2>&1
               git push origin HEAD:main >/dev/null 2>&1 || true
             fi
-            if [ "${N:-0}" -ge 40 ]; then break; fi
+            OUTN=$(ls out/*.mp4 2>/dev/null | wc -l)
+            if [ "${N:-0}" -ge 40 ] || [ "${OUTN:-0}" -ge 40 ]; then break; fi
             sleep 60
           done
           cp ~/dl/*.mp4 out/ 2>/dev/null || true
