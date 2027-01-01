@@ -18,38 +18,51 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p out ~/dl ~/tc
-          transmission-daemon --config-dir ~/tc --download-dir ~/dl --port 51413 --dht-enabled true -f > ~/tc.log 2>&1 &
+          transmission-daemon --config-dir ~/tc --download-dir ~/dl --port 51413 -f > ~/tc.log 2>&1 &
           sleep 8
           while read code magnet; do
             if [ -z "$magnet" ]; then continue; fi
-            transmission-remote -a "$magnet" >/dev/null 2>&1 || true
+            transmission-remote --config-dir ~/tc --port 51413 -a "$magnet" >/dev/null 2>&1 || true
           done < magnets.txt
-          cut -d" " -f1 magnets.txt | sort > /tmp/have.txt
+          echo "== daemon log =="; head -5 ~/tc.log; transmission-remote --config-dir ~/tc --port 51413 -l 2>&1 | head -5 > /tmp/diag0.txt; cat /tmp/diag0.txt; echo "== after adds =="; transmission-remote --config-dir ~/tc --port 51413 -l 2>&1 | head -8; cut -d" " -f1 magnets.txt | sort > /tmp/have.txt
           while read code studio; do
             if grep -q "^$code$" /tmp/have.txt; then continue; fi
             M=$(curl -sS --max-time 30 "https://nyaa.si/?page=rss&q=$code" 2>/dev/null | grep -aoE 'magnet:[^ ]*btih:[A-Za-z0-9]+' | head -1)
             if [ -n "$M" ]; then
-              transmission-remote -a "$M" >/dev/null 2>&1 || true
+              transmission-remote --config-dir ~/tc --port 51413 -a "$M" >/dev/null 2>&1 || true
               echo "NYAA added $code"
             fi
           done < codes.txt
           for i in $(seq 1 330); do
-            N=$(transmission-remote -l 2>/dev/null | grep -c "100%" || true)
-            S=$(transmission-remote -l 2>/dev/null | tail -n +3 | grep -c "|" || true)
+            N=$(transmission-remote --config-dir ~/tc --port 51413 -l 2>/dev/null | grep -c "100%" || true)
+            S=$(transmission-remote --config-dir ~/tc --port 51413 -l 2>/dev/null | tail -n +3 | grep -c "|" || true)
             echo "completed torrents: $N"
             if [ $((i % 5)) -eq 1 ]; then
-              { echo "== $(date -u) completed=$N total=$S"; transmission-remote -l 2>/dev/null | head -60; } > progress.txt
+              { echo "== $(date -u) completed=$N total=$S"; transmission-remote --config-dir ~/tc --port 51413 -l 2>/dev/null | head -60; } > progress.txt
               git add progress.txt >/dev/null 2>&1
               git -c user.email=r@l -c user.name=r commit -qm "progress $N" >/dev/null 2>&1 || true
-              git push origin HEAD:main >/dev/null 2>&1 || true
+              git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 || true
             fi
             if [ "${N:-0}" -ge 40 ]; then break; fi
             sleep 60
           done
           cp ~/dl/*.mp4 out/ 2>/dev/null || true
+          ls ~/dl 2>/dev/null | sed "s/\..*//" | sort > /tmp/have_dl.txt
+          while read code studio; do
+            grep -q "^$code$" /tmp/have_dl.txt && continue
+            U=""
+            case "$studio" in
+              1pondo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1);;
+              heyzo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.heyzo.com/moviepages/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1);;
+            esac
+            if [ -n "$U" ]; then curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" && echo "SCRAPE OK $code"; fi
+          done < codes.txt
           ls -la out | head -12
           gh release create v2 --title "fulls v2 torrents" --notes "magnet rips" 2>/dev/null || true
           for f in out/*.mp4; do
             if [ -f "$f" ]; then gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; fi
           done
+
+
+
 
