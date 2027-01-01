@@ -30,22 +30,6 @@ jobs:
               echo "NYAA added $code"
             fi
           done < codes.txt
-          for i in $(seq 1 330); do
-            N=$(find ~/dl -name "*.mp4" -size +50M 2>/dev/null | wc -l)
-            S=$(ls ~/dl 2>/dev/null | grep -c "aria.log" || true)
-            echo "completed files: $N of $S"
-            if [ $((i % 5)) -eq 1 ]; then
-              PF="progress_${GITHUB_RUN_ID}.txt"
-              { echo "== $(date -u) completed=$N total=$S"; ls -la ~/dl 2>/dev/null | head -40; } > "$PF"
-              git add "$PF" >/dev/null 2>&1
-              git -c user.email=r@l -c user.name=r commit -qm "progress $N" >/dev/null 2>&1 || true
-              git pull --rebase origin main >/dev/null 2>&1
-              git push origin HEAD:main >/dev/null 2>&1 || true
-            fi
-            if [ "${N:-0}" -ge 40 ]; then break; fi
-            sleep 60
-          done
-          cp ~/dl/*.mp4 out/ 2>/dev/null || true
           ls ~/dl out 2>/dev/null | grep -E "\.mp4$" | sed "s/\.mp4$//" | sort > /tmp/have_dl.txt
           while read code studio; do
             grep -q "^$code$" /tmp/have_dl.txt && continue
@@ -76,6 +60,22 @@ jobs:
             esac
             if [ -n "$U" ]; then curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" && echo "SCRAPE OK $code"; fi
           done < codes.txt
+          for i in $(seq 1 330); do
+            N=$(find ~/dl -name "*.mp4" -size +50M 2>/dev/null | wc -l)
+            S=$(ls ~/dl 2>/dev/null | grep -c "aria.log" || true)
+            echo "completed files: $N of $S"
+            if [ $((i % 5)) -eq 1 ]; then
+              PF="progress_${GITHUB_RUN_ID}.txt"
+              { echo "== $(date -u) completed=$N total=$S"; ls -la ~/dl 2>/dev/null | head -40; } > "$PF"
+              git add "$PF" >/dev/null 2>&1
+              git -c user.email=r@l -c user.name=r commit -qm "progress $N" >/dev/null 2>&1 || true
+              git pull --rebase origin main >/dev/null 2>&1
+              git push origin HEAD:main >/dev/null 2>&1 || true
+            fi
+            if [ "${N:-0}" -ge 40 ]; then break; fi
+            sleep 60
+          done
+          cp ~/dl/*.mp4 out/ 2>/dev/null || true
           gh release create v2 --title "fulls v2 torrents" --notes "magnet rips" 2>/dev/null || true
           for f in out/*.mp4; do
             if [ -f "$f" ]; then gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; fi
