@@ -32,9 +32,10 @@ jobs:
               *) url="";;
             esac
             [ -z "$url" ] && { echo "NOURL $code $studio"; continue; }
-            for t in 1 2 3; do curl -sS --max-time 3000 -o "out/${code}.mp4" "$url" && break || sleep 10; done
+            for t in 1 2 3; do curl -sSL --max-time 3000 -o "out/${code}.mp4" "$url" && break || sleep 10; done
             ls -la "out/${code}.mp4" 2>/dev/null || echo "MISS $code"
           done
           gh release create v1 --title "fulls v1" --notes "relay assets" 2>/dev/null || true
           for f in out/*.mp4; do [ -f "$f" ] || continue; gh release upload v1 "$f" --clobber 2>/dev/null || echo "UPLOAD FAIL $f"; done
+
 
