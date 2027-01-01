@@ -1,6 +1,6 @@
 == tools ==
-/home/runner/work/_temp/e0e6c424-d184-4a87-8266-c93388aeae4d.sh: line 3: ffmpeg: command not found
-/home/runner/work/_temp/e0e6c424-d184-4a87-8266-c93388aeae4d.sh: line 3: yt-dlp: command not found
+/home/runner/work/_temp/561d2631-0f89-42c2-ae36-d295e7ad6575.sh: line 3: ffmpeg: command not found
+/home/runner/work/_temp/561d2631-0f89-42c2-ae36-d295e7ad6575.sh: line 3: yt-dlp: command not found
 == nyaa ==
 <rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:nyaa="https://nyaa.si/xmlns/nyaa" version="2.0">
 	<channel>
