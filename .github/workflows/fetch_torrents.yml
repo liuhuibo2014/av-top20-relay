@@ -35,7 +35,14 @@ jobs:
           done < codes.txt
           for i in $(seq 1 330); do
             N=$(transmission-remote -l 2>/dev/null | grep -c "100%" || true)
+            S=$(transmission-remote -l 2>/dev/null | tail -n +3 | grep -c "|" || true)
             echo "completed torrents: $N"
+            if [ $((i % 5)) -eq 1 ]; then
+              { echo "== $(date -u) completed=$N total=$S"; transmission-remote -l 2>/dev/null | head -60; } > progress.txt
+              git add progress.txt >/dev/null 2>&1
+              git -c user.email=r@l -c user.name=r commit -qm "progress $N" >/dev/null 2>&1 || true
+              git push origin HEAD:main >/dev/null 2>&1 || true
+            fi
             if [ "${N:-0}" -ge 40 ]; then break; fi
             sleep 60
           done
@@ -45,3 +52,4 @@ jobs:
           for f in out/*.mp4; do
             if [ -f "$f" ]; then gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; fi
           done
+
