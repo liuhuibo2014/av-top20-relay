@@ -1,0 +1,36 @@
+name: fetch-torrents
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/fetch_torrents.yml", "magnets.txt"]
+permissions:
+  contents: write
+jobs:
+  torrent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: install transmission
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq transmission-cli >/dev/null 2>&1
+      - name: download magnets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out ~/dl ~/tc
+          transmission-daemon --config-dir ~/tc --download-dir ~/dl --port 51413 --dht-enabled true -f > ~/tc.log 2>&1 &
+          sleep 8
+          while read code magnet; do
+            [ -z "$magnet" ] && continue
+            transmission-remote -a "$magnet" >/dev/null 2>&1 || true
+          done < magnets.txt
+          for i in $(seq 1 330); do
+            N=$(transmission-remote -l 2>/dev/null | grep -c "100%" || true)
+            echo "completed torrents: $N"
+            [ "${N:-0}" -ge 40 ] && break
+            sleep 60
+          done
+          cp ~/dl/*.mp4 out/ 2>/dev/null || true
+          ls -la out | head -12
+          gh release create v2 --title "fulls v2 torrents" --notes "magnet rips" 2>/dev/null || true
+          for f in out/*.mp4; do [ -f "$f" ] || continue; gh release upload v2 "$f" --clobber 2>/dev/null || echo "UPFAIL $f"; done
