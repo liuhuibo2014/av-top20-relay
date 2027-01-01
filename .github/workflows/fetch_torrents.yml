@@ -11,6 +11,14 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: diag sources
+        run: |
+          echo "== nyaa =="; curl -sS --max-time 20 "https://nyaa.si/?page=rss&q=010324-001" 2>&1 | head -c 300; echo
+          echo "== heyzo page mp4/m3u8 =="; curl -sS --max-time 20 -A "Mozilla/5.0" "https://www.heyzo.com/moviepages/3777/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.(mp4|m3u8)[^\" '  <>]*" | head -5
+          echo "== 1pondo page mp4/m3u8 =="; curl -sS --max-time 20 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/081024_001/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.(mp4|m3u8)[^\" '  <>]*" | head -5
+          echo "== smovie full code =="; curl -sS -o /dev/null -w "%{http_code}\n" --max-time 20 -r 0-1023 "https://smovie.caribbeancom.com/movies/010324-001/010324-001-carib-1080p.mp4" 2>&1
+          echo "== fms m3u8 code+head =="; curl -sS -o /tmp/f.m3u8 -w "%{http_code}\n" --max-time 20 "https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/mb.m3u8?u=" 2>&1; head -c 200 /tmp/f.m3u8 2>/dev/null; echo
+          echo "== dl21 code =="; curl -sS -o /dev/null -w "%{http_code}\n" --max-time 20 -r 0-1023 "https://dl21.caribbeancom.com/member/movies/010324-001/010324-001-carib-720p.mp4" 2>&1
       - name: download magnets via aria2
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
