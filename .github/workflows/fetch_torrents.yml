@@ -60,7 +60,7 @@ jobs:
                 if [ -z "$got" ]; then
                   M3="https://fms.caribbeancom.com/r/member/caribbeancom.com/$code/mb.m3u8?u="
                   C=$(curl -sS -o /tmp/m.m3u8 -w "%{http_code}" --max-time 20 "$M3" 2>/dev/null)
-                  if [ "$C" = "200" ]; then command -v yt-dlp >/dev/null 2>&1 || sudo pip install yt-dlp -q >/dev/null 2>&1; { yt-dlp -f best --no-playlist -o "out/$code.mp4" "$M3" 2>~/dl/yt_$code.err && got=1 && echo "YTDLP OK $code" || { ffmpeg -y -i "$M3" -c copy "out/$code.mp4" 2>~/dl/ff_$code.err && got=1 && echo "FMS OK $code"; }; } & fi
+                  if [ "$C" = "200" ]; then command -v yt-dlp >/dev/null 2>&1 || sudo pip install yt-dlp -q >/dev/null 2>&1; { fetch_hls "$M3" "out/$code.mp4" && got=1 && echo "HLS OK $code" || { yt-dlp -f best --no-playlist -o "out/$code.mp4" "$M3" 2>~/dl/yt_$code.err && got=1 && echo "YTDLP OK $code"; }; } & fi
                 fi;;
               1pondo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1); [ -n "$U" ] && { curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" & echo "SCRAPE OK $code"; };;
               heyzo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.heyzo.com/moviepages/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1); [ -n "$U" ] && { curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" & echo "SCRAPE OK $code"; };;
