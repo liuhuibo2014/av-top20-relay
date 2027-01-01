@@ -46,6 +46,25 @@ jobs:
             sleep 60
           done
           cp ~/dl/*.mp4 out/ 2>/dev/null || true
+          ls ~/dl out 2>/dev/null | grep -E "\.mp4$" | sed "s/\.mp4$//" | sort > /tmp/have_dl.txt
+          while read code studio; do
+            grep -q "^$code$" /tmp/have_dl.txt && continue
+            got=""
+            case "$studio" in
+              caribbeancom)
+                for U in "https://smovie.caribbeancom.com/movies/$code/${code}-carib-1080p.mp4" "https://smovie.caribbeancom.com/member/movies/$code/${code}-carib-1080p.mp4"; do
+                  C=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 -r 0-1023 "$U" 2>/dev/null)
+                  if [ "$C" = "200" ] || [ "$C" = "206" ]; then curl -sSL --max-time 2500 -o "out/$code.mp4" "$U" && got=1 && echo "SMOVIE FULL OK $code"; break; fi
+                done
+                if [ -z "$got" ]; then
+                  M3="https://fms.caribbeancom.com/r/member/caribbeancom.com/$code/mb.m3u8?u="
+                  C=$(curl -sS -o /tmp/m.m3u8 -w "%{http_code}" --max-time 20 "$M3" 2>/dev/null)
+                  if [ "$C" = "200" ]; then ffmpeg -y -i "$M3" -c copy "out/$code.mp4" >/dev/null 2>&1 && got=1 && echo "FMS M3U8 OK $code"; fi
+                fi;;
+              1pondo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1); [ -n "$U" ] && curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" && echo "SCRAPE OK $code";;
+              heyzo) U=$(curl -sS --max-time 40 -A "Mozilla/5.0" "https://www.heyzo.com/moviepages/$code/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.mp4[^\" '  <>]*" | head -1); [ -n "$U" ] && curl -sSL --max-time 2000 -o "out/$code.mp4" "$U" && echo "SCRAPE OK $code";;
+            esac
+          done < codes.txt
           ls -la out | head -12
           ls ~/dl 2>/dev/null | sed 's/\..*//' | sort > /tmp/have_dl.txt
           while read code studio; do
