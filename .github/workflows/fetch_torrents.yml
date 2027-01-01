@@ -21,6 +21,7 @@ jobs:
           echo "== 1pondo page mp4/m3u8 =="; curl -sS --max-time 20 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/081024_001/" 2>/dev/null | grep -aoE "https?://[^\" '  <>]+\.(mp4|m3u8)[^\" '  <>]*" | head -5
           echo "== smovie full code =="; curl -sS -o /dev/null -w "%{http_code}\n" --max-time 20 -r 0-1023 "https://smovie.caribbeancom.com/movies/010324-001/010324-001-carib-1080p.mp4" 2>&1
           echo "== fms m3u8 code+head =="; curl -sS -o /tmp/f.m3u8 -w "%{http_code}\n" --max-time 20 "https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/mb.m3u8?u=" 2>&1; head -c 200 /tmp/f.m3u8 2>/dev/null; echo
+          echo "== ytdlp fms test =="; command -v yt-dlp >/dev/null 2>&1 || sudo pip install yt-dlp -q >/dev/null 2>&1; yt-dlp -f best --no-playlist -o /tmp/t.mp4 "https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/mb.m3u8?u=" 2>&1 | tail -6; ls -la /tmp/t.mp4 2>&1
           echo "== dl21 code =="; curl -sS -o /dev/null -w "%{http_code}\n" --max-time 20 -r 0-1023 "https://dl21.caribbeancom.com/member/movies/010324-001/010324-001-carib-720p.mp4" 2>&1
           git add diag.txt >/dev/null 2>&1; git -c user.email=r@l -c user.name=r commit -qm "diag" >/dev/null 2>&1 || true; git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 || true
       - name: download magnets via aria2
@@ -44,6 +45,8 @@ jobs:
             fi
           done < codes.txt
           wait
+          { echo "== direct summary $(date -u) =="; ls -la out 2>/dev/null | head -70; } > direct_summary.txt
+          git add direct_summary.txt >/dev/null 2>&1; git -c user.email=r@l -c user.name=r commit -qm "direct summary" >/dev/null 2>&1 || true; git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 || true
           ls ~/dl out 2>/dev/null | grep -E "\.mp4$" | sed "s/\.mp4$//" | sort > /tmp/have_dl.txt
           while read code studio; do
             grep -q "^$code$" /tmp/have_dl.txt && continue
