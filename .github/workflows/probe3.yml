@@ -1,0 +1,52 @@
+name: probe3-uuid
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  uuid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: discover uuids
+        run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+          JBCK="existmag=mag; PHPSESSID=m3bi1u3g9iue8t2o2hs6n8faj1"
+          {
+          echo "== phase A: domain/format matrix on 010324-001 =="
+          for T in "missav123 https://missav123.com/dm31/caribbeancom-010324-001" "missav123b https://missav123.com/dm31/010324-001" "javbus_a https://www.javbus.com/caribbeancom-010324-001" "javbus_b https://www.javbus.com/010324-001"; do
+            N=${T%% *}; U=${T#* }
+            C=$(curl -sS -o /tmp/p.html --max-time 20 -A "$UA" -H "Cookie: $JBCK" -H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Dest: document" -w "%{http_code}" "$U" 2>/dev/null)
+            UU=$(grep -aoE 'c\.surrit\.com\\?/[a-f0-9-]{36}' /tmp/p.html 2>/dev/null | head -1 | grep -oE '[a-f0-9-]{36}')
+            echo "$N $U -> http=$C uuid=${UU:-none} size=$(wc -c < /tmp/p.html 2>/dev/null)"
+          done
+          } > probe3.txt 2>&1
+          BEST=""
+          for T in "missav123 https://missav123.com/dm31" "javbus_a https://www.javbus.com"; do
+            N=${T%% *}; B=${T#* }
+            grep -q "^$N .*uuid=[a-f0-9]" probe3.txt 2>/dev/null && BEST="$B" && break
+          done
+          echo "BEST base: $BEST" >> probe3.txt
+          : > uuids.jsonl
+          if [ -n "$BEST" ]; then
+            while read code studio; do
+              [ -z "$code" ] && continue
+              case "$studio" in
+                caribbeancom) sn="caribbeancom-$code";;
+                1pondo) sn="1pondo-$code";;
+                heyzo) sn="heyzo-$code";;
+                *) sn="$code";;
+              esac
+              if [ "$BEST" = "https://www.javbus.com" ]; then P="$BEST/$sn"; else P="$BEST/$(echo "$sn" | tr 'A-Z' 'a-z')"; fi
+              UU=$(curl -sS --max-time 20 -A "$UA" -H "Cookie: $JBCK" -H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Dest: document" "$P" 2>/dev/null | grep -aoE 'c\.surrit\.com\\?/[a-f0-9-]{36}' | head -1 | grep -oE '[a-f0-9-]{36}')
+              if [ -n "$UU" ]; then echo "{\"sn\":\"$sn\",\"code\":\"$code\",\"studio\":\"$studio\",\"uuid\":\"$UU\"}" >> uuids.jsonl; echo "OK $sn $UU"; else echo "MISS $sn"; fi
+            done < codes.txt
+          fi
+          N=$(wc -l < uuids.jsonl 2>/dev/null || echo 0)
+          echo "== phase B done: $N uuids ==" >> probe3.txt
+          git add uuids.jsonl probe3.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "uuid discovery" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
