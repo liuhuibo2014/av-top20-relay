@@ -1,0 +1,49 @@
+name: probe-sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          {
+          echo "== smovie sample-host file sizes (Content-Range) =="
+          for F in sample.mp4 480p.mp4 sample_m.mp4; do
+            U="https://smovie.caribbeancom.com/sample/movies/010324-001/$F"
+            C=$(curl -sSI --max-time 20 -r 0-511 "$U" 2>&1 | grep -aiE "^HTTP/|content-range|content-length" | tr -d "\r" | tr "\n" " ")
+            echo "$F -> $C"
+          done
+          echo "== dl21 tiers anonymous status =="
+          for Q in 240p 360p 480p 720p 1080p; do
+            U="https://dl21.caribbeancom.com/member/movies/010324-001/010324-001-carib-$Q.mp4"
+            C=$(curl -sS -o /dev/null --max-time 20 -r 0-511 -w "%{http_code}" "$U" 2>&1)
+            echo "dl21 $Q -> $C"
+          done
+          echo "== fms master + variant segments anonymous =="
+          M=$(curl -sS --max-time 20 "https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/mb.m3u8?u=" 2>&1)
+          echo "$M" | head -16
+          for V in $(echo "$M" | grep -v "^#" | grep -v "^$" | head -4); do
+            case "$V" in http*) ;; /*) V="https://fms.caribbeancom.com$V";; esac
+            C=$(curl -sS -o /tmp/v.m3u8 --max-time 20 -w "%{http_code}" "$V" 2>&1)
+            SEG=$(grep -v "^#" /tmp/v.m3u8 2>/dev/null | grep -v "^$" | head -1)
+            case "$SEG" in http*) ;; /*) SEG="https://fms.caribbeancom.com$SEG";; esac
+            SC=$(curl -sS -o /dev/null --max-time 20 -r 0-511 -w "%{http_code}" "$SEG" 2>&1)
+            echo "variant $V -> m3u8=$C seg=$SC"
+          done
+          echo "== 1pondo page player config =="
+          curl -sS --max-time 25 -A "Mozilla/5.0" "https://www.1pondo.tv/movies/081024_001/" 2>/dev/null | grep -aoE "(https?:)?//[^\"'\\s<>]+\\.(mp4|m3u8)[^\"'\\s<>]*|jwplayer[^,]{0,80}|video_url[^,]{0,120}|file:[^,]{0,140}" | head -10
+          echo "== heyzo code search for R-chan cosplay =="
+          curl -sS --max-time 25 -A "Mozilla/5.0" "https://www.heyzo.com/movies/?search_key=%EF%BC%B3&search_type=actress" 2>/dev/null | grep -aoE "/moviepages/[0-9_a-z-]+/" | sort -u | head -8
+          } > probe.txt 2>&1
+          git add probe.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "probe" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
