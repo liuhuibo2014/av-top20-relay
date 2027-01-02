@@ -1,0 +1,56 @@
+== fetch real carib page (retry until >100KB) ==
+try 1 size=205227 title=<title>CARIBBEANCOM-010324-001 我的寵物可以做任何我想做的事 - MissAV | 免費高清A
+== all unique hosts referenced ==
+    182 https://missav123.com
+     53 http://www.w3.org
+     29 https://bit.ly
+      5 https://d.surrit.com
+      5 https://cdnjs.cloudflare.com
+      4 https://zh.myavlive.com
+      4 https://mycomic.com
+      2 https://www.googletagmanager.com
+      2 https://go.mayzaent.com
+      2 https://creative.myavlive.com
+      1 https://www.google.com
+      1 https://wa.me
+      1 https://twitter.com
+      1 https://theporndude.com
+      1 https://telegram.me
+      1 https://s.pine-harbor.shop
+      1 https://partwithner.com
+      1 https://jp.medialhot.shop
+== stream-ish URLs ==
+https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.7.4/hls.min.js
+https://cdnjs.cloudflare.com/ajax/libs/plyr/3.6.8/plyr.css
+https://cdnjs.cloudflare.com/ajax/libs/plyr/3.6.8/plyr.min.js
+https://creative.mavrtracktor.com/widgets/v4/Universal?campaignId=new_side_player&userId=050103608cf9b4d04684e5804b8637ff881d466e3ceaf77c1cc78be33cb1f3fe&targetDomain=myavlive.com&tag=girls&hide
+https://d.surrit.com/caribbeancom-010324-001/cover-n.jpg
+https://missav123.com/api/playlists/add
+https://missav123.com/api/playlists/caribbeancom-010324-001
+https://missav123.com/api/playlists/remove
+https://missav123.com/playlists
+https://missav123.com/playlists/create/caribbeancom-010324-001
+== surrit/m3u8/playlist raw mentions ==
+Hls
+Hls.ErrorDetails.FRAG_LOAD_ERROR
+Hls.Events.ERROR
+Hls.Events.FRAG_LOADED
+Hls.Events.MANIFEST_PARSED
+Hls.isSupported
+HlsDefaultLevel
+Playlist
+hls
+hls.attachMedia
+hls.autoLevelEnabled
+hls.currentLevel
+hls.js/1.7.4/hls.min.js
+hls.levels
+hls.levels.findIndex
+== JSON config blocks ==
+== player div/iframe ==
+<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P32NTRH6" height="0" width="0" style="display:none;visibility:hidden"
+<iframe referrerpolicy="no-referrer" src="https://s.pine-harbor.shop/s1/bc21a4fe-5e9b-4936-a844-b3e5f04c4cdc" width="300" height="250" scrolling="no" marginwidth="0" marginheight="0" frameborder="0"
+<iframe width="300px" height="250px" style="display:block" marginWidth="0" marginHeight="0" frameBorder="no" src="https://creative.mavrtracktor.com/widgets/v4/Universal?campaignId=new_side_player&userId=050103608cf9b4d04684e5804b8637ff881d466e3ceaf77c1cc78b
+<video
+<video
+<iframe width="300px" height="100px" style="display:block" marginWidth="0" marginHeight="0" frameBorder="no" src="https://go.mayzaent.com/smartpop/607f4962e8b0f949e1bb41ca6ff1f911bf820b416e89a863ec58c14b2d3a0b59?userId=0c96df4abeb0e8f90e4c799ab382981f84b483
