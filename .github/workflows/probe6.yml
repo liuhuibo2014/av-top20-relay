@@ -1,0 +1,40 @@
+name: probe6-realpage
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: real page analysis
+        run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+          {
+          echo "== fetch real carib page (retry until >100KB) =="
+          for i in 1 2 3 4 5 6 7 8; do
+            curl -sSL --max-time 40 -A "$UA" -o /tmp/carib.html "https://missav123.com/dm245/caribbeancom-010324-001" 2>/dev/null
+            SZ=$(wc -c < /tmp/carib.html 2>/dev/null || echo 0)
+            TT=$(grep -aoE "<title[^>]*>[^<]{0,60}" /tmp/carib.html 2>/dev/null | head -1)
+            echo "try $i size=$SZ title=$TT"
+            [ "$SZ" -gt 100000 ] && break
+            sleep 6
+          done
+          echo "== all unique hosts referenced =="
+          grep -aoE "https?://([a-z0-9.-]+)" /tmp/carib.html 2>/dev/null | sort | uniq -c | sort -rn | head -18
+          echo "== stream-ish URLs =="
+          grep -aoE "https?://[a-z0-9.-]+/[a-zA-Z0-9./_?=&%-]{5,160}" /tmp/carib.html 2>/dev/null | grep -aiE "m3u8|mp4|video|stream|play|surrit|cdn|hls" | sort -u | head -20
+          echo "== surrit/m3u8/playlist raw mentions =="
+          grep -aoiE "(surrit|m3u8|playlist|hls|video_url|playurl)[a-z0-9./_?=&%:-]{0,110}" /tmp/carib.html 2>/dev/null | sort -u | head -15
+          echo "== JSON config blocks =="
+          grep -aoE "__NEXT_DATA__|window\.__[A-Za-z_]+__|\"videoUrl\"[^,]{0,140}|\"playUrl\"[^,]{0,140}|\"m3u8\"[^,]{0,140}" /tmp/carib.html 2>/dev/null | head -10
+          echo "== player div/iframe =="
+          grep -aoE "<(video|iframe)[^>]{0,250}" /tmp/carib.html 2>/dev/null | head -6
+          } > probe6.txt 2>&1
+          git add probe6.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "probe6" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
