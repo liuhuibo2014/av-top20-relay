@@ -1,0 +1,16 @@
+== re-fetch real page ==
+205227 /tmp/c.html
+== script blocks with surrit/m3u8/file ==
+== video tags ==
+== player-related attrs/ids ==
+data-poster="https://d.surrit.com/caribbeancom-010324-001/cover-n.jpg"
+data-src="item.dvd_id ? cdnUrl(`/${item.dvd_id}/cover-t.jpg`) : 'javascript:;'"
+data-src="item.dvd_id ? cdnUrl(`/${item.dvd_id}/preview.mp4`) : 'javascript:;'"
+== API/CDN endpoint tests ==
+https://missav123.com/api/playlists/caribbeancom-010324-001 -> 302 size=330 head=<!DOCTYPE html> <html>     <head>         <meta charset="UTF-8" />         <meta http-equiv="refresh" content="0;url='https://missav123.com'" />          <title
+https://missav123.com/api/video/caribbeancom-010324-001 -> 404 size=137489 head=<!DOCTYPE html> <html lang="zh-Hant">     <head>                 <meta charset="utf-8" />         <meta http-equiv="x-ua-compatible" content="ie=edge" />       
+https://d.surrit.com/caribbeancom-010324-001/playlist.m3u8 -> 404 size=27150 head=<!doctype html> <html lang="en">   <head>     <meta charset="UTF-8" />     <meta name="viewport" content="width=device-width, initial-scale=1.0" />     <link re
+https://c.surrit.com/caribbeancom-010324-001/playlist.m3u8 -> 404 size=27150 head=<!doctype html> <html lang="en">   <head>     <meta charset="UTF-8" />     <meta name="viewport" content="width=device-width, initial-scale=1.0" />     <link re
+https://d.surrit.com/caribbeancom-010324-001/1080p/video.m3u8 -> 404 size=27150 head=<!doctype html> <html lang="en">   <head>     <meta charset="UTF-8" />     <meta name="viewport" content="width=device-width, initial-scale=1.0" />     <link re
+== m3u8 context (non-library) ==
+}('e=\'8://7.6/5-4-3-2-1/d.0\';c=\'8://7.6/5-4-3-2-1/a/9.0\';b=\'8://7.6/5-4-3-2-1/a/9.0\';',15,15,'m3u8|2c8d93ee9818|943f|4a29|5754|4bb7fae9|com|surrit|https|video|720p|source1280|source842|playlist|source'.split('|'),0,{}))
