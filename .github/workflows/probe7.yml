@@ -1,0 +1,44 @@
+name: probe7-streamurl
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: find stream url
+        run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+          {
+          echo "== re-fetch real page =="
+          curl -sSL --max-time 40 -A "$UA" -o /tmp/c.html "https://missav123.com/dm245/caribbeancom-010324-001" 2>/dev/null
+          wc -c /tmp/c.html
+          echo "== script blocks with surrit/m3u8/file =="
+          grep -aoE "<script[^>]*>[^<]{0,3000}" /tmp/c.html 2>/dev/null | grep -aiE "surrit|m3u8|\"file\"|videoUrl|play_url" | head -6
+          echo "== video tags =="
+          grep -aoE "<video[^>]*>" /tmp/c.html 2>/dev/null | head -4
+          echo "== player-related attrs/ids =="
+          grep -aoE "(data-[a-z-]+|id)=\"[^\"]{3,120}\"" /tmp/c.html 2>/dev/null | grep -aiE "player|video|surrit|m3u8|hls|src" | sort -u | head -12
+          echo "== API/CDN endpoint tests =="
+          for U in \
+            "https://missav123.com/api/playlists/caribbeancom-010324-001" \
+            "https://missav123.com/api/video/caribbeancom-010324-001" \
+            "https://d.surrit.com/caribbeancom-010324-001/playlist.m3u8" \
+            "https://c.surrit.com/caribbeancom-010324-001/playlist.m3u8" \
+            "https://d.surrit.com/caribbeancom-010324-001/1080p/video.m3u8"; do
+            C=$(curl -sS -o /tmp/api.out --max-time 25 -A "$UA" -H "Referer: https://missav123.com/" -w "%{http_code}" "$U" 2>/dev/null)
+            SZ=$(wc -c < /tmp/api.out 2>/dev/null || echo 0)
+            HEAD=$(head -c 160 /tmp/api.out 2>/dev/null | tr "\n" " ")
+            echo "$U -> $C size=$SZ head=$HEAD"
+          done
+          echo "== m3u8 context (non-library) =="
+          grep -aoE ".{0,100}m3u8.{0,150}" /tmp/c.html 2>/dev/null | grep -av "hls.js" | grep -av "Hls\." | head -8
+          } > probe7.txt 2>&1
+          git add probe7.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "probe7" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
