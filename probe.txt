@@ -1,0 +1,36 @@
+== smovie sample-host file sizes (Content-Range) ==
+sample.mp4 -> HTTP/2 206  content-length: 512 content-range: bytes 0-511/7846869 
+480p.mp4 -> HTTP/2 206  content-length: 512 content-range: bytes 0-511/3767064 
+sample_m.mp4 -> HTTP/2 206  content-length: 512 content-range: bytes 0-511/7846869 
+== dl21 tiers anonymous status ==
+dl21 240p -> 401
+dl21 360p -> 401
+dl21 480p -> 401
+dl21 720p -> 401
+dl21 1080p -> 401
+== fms master + variant segments anonymous ==
+#EXTM3U
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=300000,NAME=240P,CLOSED-CAPTIONS=NONE
+/r/member/caribbeancom.com/010324-001/ts.240p.mp4.m3u8
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=400000,NAME=360P,CLOSED-CAPTIONS=NONE
+/r/member/caribbeancom.com/010324-001/ts.360p.mp4.m3u8
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=900000,NAME=480P,CLOSED-CAPTIONS=NONE
+/r/member/caribbeancom.com/010324-001/ts.480p.mp4.m3u8
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=1250000,NAME=720P,CLOSED-CAPTIONS=NONE
+/r/member/caribbeancom.com/010324-001/ts.720p.mp4.m3u8
+#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=4000000,NAME=1080P,CLOSED-CAPTIONS=NONE
+/r/member/caribbeancom.com/010324-001/ts.1080p.mp4.m3u8
+variant https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/ts.240p.mp4.m3u8 -> m3u8=curl: (3) URL rejected: Malformed input to a URL function
+000 seg=curl: option : blank argument where content is expected
+curl: try 'curl --help' or 'curl --manual' for more information
+variant https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/ts.360p.mp4.m3u8 -> m3u8=curl: (3) URL rejected: Malformed input to a URL function
+000 seg=curl: option : blank argument where content is expected
+curl: try 'curl --help' or 'curl --manual' for more information
+variant https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/ts.480p.mp4.m3u8 -> m3u8=curl: (3) URL rejected: Malformed input to a URL function
+000 seg=curl: option : blank argument where content is expected
+curl: try 'curl --help' or 'curl --manual' for more information
+variant https://fms.caribbeancom.com/r/member/caribbeancom.com/010324-001/ts.720p.mp4.m3u8 -> m3u8=curl: (3) URL rejected: Malformed input to a URL function
+000 seg=curl: option : blank argument where content is expected
+curl: try 'curl --help' or 'curl --manual' for more information
+== 1pondo page player config ==
+== heyzo code search for R-chan cosplay ==
