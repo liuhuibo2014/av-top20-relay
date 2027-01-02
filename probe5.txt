@@ -1,0 +1,16 @@
+== missav carib page deep analysis ==
+5204 /tmp/carib.html
+-- surrit mentions:
+-- m3u8 mentions:
+-- playlist/video config:
+-- title:
+<title>Just a moment...
+-- script srcs:
+-- data attrs with urls:
+== javbus two-hop ==
+hop1=200 final=https://www.javbus.com/doc/driver-verify?referer=https%3A%2F%2Fwww.javbus.com%2Fcaribbeancom-010324-001
+hop2=302 size=2
+2 /tmp/jbv2.html
+-- javbus surrit:
+-- javbus missav links:
+-- javbus m3u8:
