@@ -1,0 +1,9 @@
+== phase A matrix on 010324-001 (follow redirects) ==
+m123 final=https://missav123.com/dm245/caribbeancom-010324-001|code=200|size=205227 uuid=none
+m123b final=https://missav123.com/dm430/010324-001|code=200|size=223543 uuid=none
+mws final=https://missav.ws/dm245/caribbeancom-010324-001|code=200|size=205493 uuid=none
+mcom final=https://missav.com/|code=200|size=25102 uuid=none
+jba final=https://www.javbus.com/doc/driver-verify?referer=https%3A%2F%2Fwww.javbus.com%2Fcaribbeancom-010324-001|code=200|size=22093 uuid=none
+jbb final=https://www.javbus.com/doc/driver-verify?referer=https%3A%2F%2Fwww.javbus.com%2F010324-001|code=200|size=21911 uuid=none
+WINNER: 
+== phase B done: 0/60 uuids ==
