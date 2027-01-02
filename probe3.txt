@@ -1,0 +1,7 @@
+== phase A: domain/format matrix on 010324-001 ==
+missav123 https://missav123.com/dm31/caribbeancom-010324-001 -> http=301 uuid=none size=450
+missav123b https://missav123.com/dm31/010324-001 -> http=301 uuid=none size=398
+javbus_a https://www.javbus.com/caribbeancom-010324-001 -> http=302 uuid=none size=2
+javbus_b https://www.javbus.com/010324-001 -> http=302 uuid=none size=2
+BEST base: 
+== phase B done: 0 uuids ==
