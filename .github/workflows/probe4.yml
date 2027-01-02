@@ -1,0 +1,77 @@
+name: probe4-uuid
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  uuid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: discover uuids
+        run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+          JBCK="existmag=mag; PHPSESSID=m3bi1u3g9iue8t2o2hs6n8faj1"
+          HDR='-H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Dest: document"'
+          {
+          echo "== phase A matrix on 010324-001 (follow redirects) =="
+          for T in \
+            "m123|https://missav123.com/dm31/caribbeancom-010324-001" \
+            "m123b|https://missav123.com/dm31/010324-001" \
+            "mws|https://missav.ws/dm31/caribbeancom-010324-001" \
+            "mcom|https://missav.com/dm31/caribbeancom-010324-001" \
+            "jba|https://www.javbus.com/caribbeancom-010324-001" \
+            "jbb|https://www.javbus.com/010324-001"; do
+            N="${T%%|*}"; U="${T#*|}"
+            OUT=$(curl -sSL -o /tmp/p.html --max-time 35 -A "$UA" -H "Cookie: $JBCK" -H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Dest: document" -w "final=%{url_effective}|code=%{http_code}|size=%{size_download}" "$U" 2>&1)
+            UU=$(grep -aoE 'c\.surrit\.com\\?/[a-f0-9-]{36}' /tmp/p.html 2>/dev/null | head -1 | grep -oE '[a-f0-9-]{36}')
+            echo "$N $OUT uuid=${UU:-none}"
+          done
+          } > probe4.txt 2>&1
+          # pick winner: first line with uuid
+          WIN=""
+          while IFS= read -r line; do
+            UU=$(echo "$line" | grep -oE 'uuid=[a-f0-9-]{36}' | head -1 | cut -d= -f2)
+            if [ -n "$UU" ]; then WIN=$(echo "$line" | awk '{print $1}'); break; fi
+          done < probe4.txt
+          echo "WINNER: $WIN" >> probe4.txt
+          case "$WIN" in
+            m123) BASE="https://missav123.com/dm31"; FMT="lower";;
+            m123b) BASE="https://missav123.com/dm31"; FMT="plain";;
+            mws) BASE="https://missav.ws/dm31"; FMT="lower";;
+            mcom) BASE="https://missav.com/dm31"; FMT="lower";;
+            jba) BASE="https://www.javbus.com"; FMT="sn";;
+            jbb) BASE="https://www.javbus.com"; FMT="plain";;
+            *) BASE="";;
+          esac
+          : > uuids.jsonl
+          if [ -n "$BASE" ]; then
+            while read code studio; do
+              [ -z "$code" ] && continue
+              case "$studio" in
+                caribbeancom) sn="caribbeancom-$code";;
+                1pondo) sn="1pondo-$code";;
+                heyzo) sn="heyzo-$code";;
+                *) sn="$code";;
+              esac
+              UU=""
+              for FMT2 in "$FMT" lower plain sn; do
+                case "$FMT2" in
+                  lower) P="$BASE/$(echo "$sn" | tr 'A-Z' 'a-z')";;
+                  plain) P="$BASE/$code";;
+                  sn) P="$BASE/$sn";;
+                esac
+                UU=$(curl -sSL --max-time 30 -A "$UA" -H "Cookie: $JBCK" -H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Dest: document" "$P" 2>/dev/null | grep -aoE 'c\.surrit\.com\\?/[a-f0-9-]{36}' | head -1 | grep -oE '[a-f0-9-]{36}')
+                [ -n "$UU" ] && break
+              done
+              if [ -n "$UU" ]; then echo "{\"sn\":\"$sn\",\"code\":\"$code\",\"studio\":\"$studio\",\"uuid\":\"$UU\"}" >> uuids.jsonl; else echo "MISS $sn" >> probe4.txt; fi
+            done < codes.txt
+          fi
+          N=$(wc -l < uuids.jsonl 2>/dev/null || echo 0)
+          echo "== phase B done: $N/60 uuids ==" >> probe4.txt
+          git add uuids.jsonl probe4.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "probe4 uuid" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
