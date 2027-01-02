@@ -1,0 +1,38 @@
+name: probe5-deep
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: deep analysis
+        run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+          {
+          echo "== missav carib page deep analysis =="
+          curl -sSL --max-time 40 -A "$UA" -o /tmp/carib.html "https://missav123.com/dm245/caribbeancom-010324-001"
+          wc -c /tmp/carib.html
+          echo "-- surrit mentions:"; grep -aoE "[a-z0-9.-]*surrit[a-z0-9./_-]{0,80}" /tmp/carib.html | sort -u | head -8
+          echo "-- m3u8 mentions:"; grep -aoE "https?[^\"' <>\\\\]{10,160}?\\.m3u8[^\"' <>\\\\]*" /tmp/carib.html | sort -u | head -8
+          echo "-- playlist/video config:"; grep -aoE "(playlist|video_url|play_url|hls|stream_url|videoUrl)[^,;\"']{0,100}" /tmp/carib.html | sort -u | head -12
+          echo "-- title:"; grep -aoE "<title[^>]*>[^<]{0,120}" /tmp/carib.html | head -2
+          echo "-- script srcs:"; grep -aoE "src=\"[^\"]{5,120}\"" /tmp/carib.html | sort -u | head -10
+          echo "-- data attrs with urls:"; grep -aoE "data-[a-z-]+=\"https?[^\"]{10,140}" /tmp/carib.html | sort -u | head -8
+          echo "== javbus two-hop =="
+          rm -f /tmp/jbck2.txt
+          curl -sS --max-time 30 -A "$UA" -c /tmp/jbck2.txt -H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -o /tmp/jbv.html -w "hop1=%{http_code} final=%{url_effective}\n" -L "https://www.javbus.com/caribbeancom-010324-001"
+          curl -sS --max-time 30 -A "$UA" -b /tmp/jbck2.txt -c /tmp/jbck2.txt -H "Sec-Fetch-Site: none" -H "Sec-Fetch-Mode: navigate" -o /tmp/jbv2.html -w "hop2=%{http_code} size=%{size_download}\n" "https://www.javbus.com/caribbeancom-010324-001"
+          wc -c /tmp/jbv2.html
+          echo "-- javbus surrit:"; grep -aoE "[a-z0-9.-]*surrit[a-z0-9./_-]{0,80}" /tmp/jbv2.html | sort -u | head -5
+          echo "-- javbus missav links:"; grep -aoE "missav[^\"' <>]{0,90}" /tmp/jbv2.html | sort -u | head -6
+          echo "-- javbus m3u8:"; grep -aoE "https?[^\"' <>\\\\]{10,160}?\\.m3u8[^\"' <>\\\\]*" /tmp/jbv2.html | sort -u | head -5
+          } > probe5.txt 2>&1
+          git add probe5.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "probe5" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
