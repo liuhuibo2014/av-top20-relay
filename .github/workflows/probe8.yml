@@ -1,0 +1,106 @@
+name: probe8-batchuuid
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  uuid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: batch extract
+        run: |
+          set +e
+          python3 - << 'PYEOF' > probe8.txt 2>&1
+import re, json, subprocess, time, sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+AL = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+def enc(i, radix):
+    if i == 0: return "0"
+    s = ""
+    while i:
+        s = AL[i % radix] + s
+        i //= radix
+    return s
+
+def unpack(payload, radix, words):
+    for i in range(len(words) - 1, -1, -1):
+        tok = enc(i, radix)
+        payload = re.sub(r"\b" + re.escape(tok) + r"\b", lambda m, w=words[i]: w, payload)
+    return payload
+
+def fetch_page(sn):
+    url = "https://missav123.com/dm31/" + sn.lower()
+    h = ""
+    for t in range(5):
+        try:
+            p = subprocess.run(["curl", "-sSL", "--max-time", "40", "-A", UA, url], capture_output=True, timeout=60)
+            h = p.stdout.decode("utf-8", "replace")
+        except Exception:
+            h = ""
+        if len(h) > 100000:
+            return h
+        time.sleep(4)
+    return h
+
+def extract_uuid(html):
+    for m in re.finditer(r"\('((?:\\.|[^'])*)',(\d+),(\d+),'([^']*)'\.split\('\|'\)", html):
+        payload = m.group(1).replace("\\'", "'").replace('\\"', '"')
+        try:
+            radix = int(m.group(2)); words = m.group(4).split("|")
+        except Exception:
+            continue
+        if radix < 2 or radix > 36 or len(words) < 2:
+            continue
+        dec = unpack(payload, radix, words)
+        mu = re.search(r"https?://[^'\s\"]+?/playlist\.m3u8", dec)
+        if mu:
+            um = re.search(r"/([a-f0-9-]{36})/", mu.group(0))
+            if um:
+                return um.group(1), mu.group(0)
+    return "", ""
+
+codes = []
+for ln in open("codes.txt", encoding="utf-8"):
+    parts = ln.split()
+    if len(parts) >= 2:
+        codes.append((parts[0], parts[1]))
+print("codes loaded:", len(codes), flush=True)
+
+def work(item):
+    code, studio = item
+    if studio == "caribbeancom": sns = ["caribbeancom-" + code]
+    elif studio == "1pondo": sns = ["1pondo-" + code, code]
+    elif studio == "heyzo": sns = ["heyzo-" + code, code]
+    else: sns = [code]
+    for sn in sns:
+        h = fetch_page(sn)
+        u, url = extract_uuid(h)
+        if u:
+            return {"sn": sn, "code": code, "studio": studio, "uuid": u, "url": url}
+        print("MISS-TRY", sn, "size", len(h), flush=True)
+    return {"sn": sns[-1], "code": code, "studio": studio, "uuid": "", "url": ""}
+
+results = []
+with ThreadPoolExecutor(max_workers=6) as ex:
+    futs = [ex.submit(work, c) for c in codes]
+    for f in as_completed(futs):
+        r = f.result()
+        results.append(r)
+        print("UUID", r["code"], r["uuid"] or "MISS", flush=True)
+
+results.sort(key=lambda r: r["code"])
+with open("uuids.jsonl", "w", encoding="utf-8") as f:
+    for r in results:
+        f.write(json.dumps(r, ensure_ascii=False) + "\n")
+got = sum(1 for r in results if r["uuid"])
+print("=== TOTAL: %d/%d uuids ===" % (got, len(results)), flush=True)
+PYEOF
+          git add uuids.jsonl probe8.txt >/dev/null 2>&1
+          git -c user.email=r@l -c user.name=r commit -qm "probe8 batch uuid" >/dev/null 2>&1 || true
+          git pull --rebase origin main >/dev/null 2>&1
+          git push origin HEAD:main >/dev/null 2>&1 || true
